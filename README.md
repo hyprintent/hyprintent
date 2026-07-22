@@ -6,7 +6,6 @@
 - App: <https://app.hyprintent.xyz>
 - Docs: <https://docs.hyprintent.xyz>
 - X: <https://x.com/hyprintent>
-- Telegram: <https://t.me/hyprintent_labs>
 
 ---
 
