@@ -16,11 +16,14 @@ publish under MIT: the pons/Robinhood Chain protocol bindings (addresses,
 event layout, selector provenance) and the closed-allowlist intent grammar
 that defines what Hyprintent will and will not act on.
 
-The rest of the service — API routes, frontend, server-side launch executor,
-intent parser internals, anti-abuse guards (reserved-name confusables, etc.),
-Telegram automation, custodial signing — runs as a hosted product at
-app.hyprintent.xyz and is not open-source. This repository exists so the
-community can independently verify:
+**The rest of the application is now published too**, under BUSL-1.1, at
+[`hyprintent/hyprintent-terminal`](https://github.com/hyprintent/hyprintent-terminal)
+— API routes, frontend, the trade engine and its fee legs, the intent
+pipeline, the launch executor, custodial signing, the Solidity contracts, and
+their tests. This repository remains the small MIT-licensed protocol subset,
+so that anyone integrating with pons / Robinhood Chain can take the bindings
+without inheriting our licence. It exists so the community can independently
+verify:
 
 - We integrate with the **real, on-chain-verified contracts** at the
   addresses documented here — see [`src/lib/pons/PROVENANCE.md`](src/lib/pons/PROVENANCE.md)
@@ -97,37 +100,28 @@ structurally impossible.
 
 ## What's NOT in this repo (and why)
 
-This is intentional, not an oversight. The service-layer code — API routes,
-frontend, server-side custodial signing, persistence, operator allow-list,
-Telegram automation, the launch executor itself, the intent parser
-internals, and anti-abuse guards (reserved-name confusables map, etc.) —
-stays private because:
+Everything here is MIT and integration-focused: the protocol bindings and the
+intent grammar. The full application source lives at
+[`hyprintent/hyprintent-terminal`](https://github.com/hyprintent/hyprintent-terminal)
+under BUSL-1.1 — read it, audit it, run it locally; production use needs a
+licence from us until it converts to MIT in 2030. The split is about licensing
+and integration ergonomics, not secrecy.
 
-1. **Anti-abuse guards lose value if public.** Publishing the exact set of
-   characters / patterns we screen for would give attackers a precise
-   evasion map. The guards exist; what they check is deliberately not
-   enumerated here.
-2. **Operational secrets are entangled with the implementation.** Quorum
-   IDs, allow-list patterns, internal abort/refund paths, and Telegram bot
-   wiring would all leak via the same files if the service code were
-   public.
-3. **Hyprintent is a service, not a library.** The value is operating the
-   service reliably (managing the bot wallet, paying gas, refunding partial
-   failures, posting alerts) — not the source code itself, which is
-   straightforward TypeScript once you understand the spec.
-4. **A 1:1 fork would mislead users.** Someone running the same code
-   without our infrastructure (Privy quorum, Vercel envs, store, Telegram
-   bots) would call themselves "Hyprintent-compatible" and silently break
-   the trust users have in the bond between the X handle they see and the
-   on-chain action that happens.
+Exactly one module stays unpublished, in either repository: **the anti-abuse
+guards** (`src/lib/security/`). Their interfaces, documentation, every call
+site, and the full threat model are published in the terminal repo; the
+pattern lists they match on are not. Publishing the exact set of characters
+and phrases we screen for would not tell you whether the system is safe — it
+would hand an attacker an offline harness to iterate against until something
+slips through. A denylist is one of the few controls whose value genuinely
+depends on not being enumerated. The stubs shipped in its place throw rather
+than returning a permissive result, so a fork cannot run unguarded while
+believing it is protected.
 
-If you want to **build on pons / Robinhood Chain yourself**, we are not
-aware of a published pons contracts/ABI repo as of this writing (see the
-"deliberately NOT published" section of
-[`PROVENANCE.md`](src/lib/pons/PROVENANCE.md)); the addresses and event
-layout in this directory, and the Blockscout explorer at
-<https://robinhoodchain.blockscout.com>, are the independently-verifiable
-starting point we used ourselves.
+One thing the source does not give you is the service: operating it reliably —
+the bot wallet, gas, refunding partial failures, the bond between the X handle
+you see and the on-chain action that happens — is the part that is not in any
+repository.
 
 If you want to **integrate with Hyprintent** (e.g. read launch history,
 post-launch hooks), reach out via the Telegram group — there's no public
